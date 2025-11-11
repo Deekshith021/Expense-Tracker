@@ -1,0 +1,231 @@
+/* =============================== */
+/* 🌟 Global Styles */
+/* =============================== */
+body {
+    font-family: "Poppins", sans-serif;
+    background: #f7faff;
+    color: #333;
+    margin: 0;
+    padding: 20px;
+}
+
+/* =============================== */
+/* 🔹 Navigation Buttons */
+/* =============================== */
+.back-btn, .home-btn {
+    position: fixed;
+    top: 15px;
+    padding: 10px 12px;
+    background: #3B82F6;
+    color: white;
+    border: none;
+    border-radius: 50%;
+    cursor: pointer;
+    font-size: 18px;
+    z-index: 1000;
+    box-shadow: 0 3px 8px rgba(0, 0, 0, 0.15);
+    transition: background 0.3s, transform 0.2s;
+}
+
+.back-btn:hover, .home-btn:hover {
+    background: #2563eb;
+    transform: scale(1.05);
+}
+
+.back-btn { left: 20px; }
+.home-btn { right: 20px; }
+
+/* =============================== */
+/* 🔹 Main Layout */
+/* =============================== */
+.container {
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    margin-top: 70px;
+    gap: 20px;
+}
+
+.left-section, .right-section {
+    background: white;
+    border-radius: 10px;
+    padding: 25px;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+    width: 48%;
+    min-width: 340px;
+    transition: transform 0.2s ease-in-out;
+}
+
+.left-section:hover, .right-section:hover {
+    transform: translateY(-3px);
+}
+
+h2 {
+    color: #2563eb;
+    margin-bottom: 15px;
+    border-bottom: 2px solid #3B82F6;
+    display: inline-block;
+    padding-bottom: 5px;
+}
+
+/* =============================== */
+/* 🔹 Form Elements */
+/* =============================== */
+label {
+    display: block;
+    margin-top: 10px;
+    font-weight: 600;
+}
+
+input, textarea, button {
+    width: 100%;
+    padding: 8px;
+    margin-top: 5px;
+    border-radius: 6px;
+    border: 1px solid #ddd;
+}
+
+textarea {
+    resize: none;
+}
+
+button {
+    background: #10B981;
+    color: white;
+    font-weight: bold;
+    border: none;
+    margin-top: 15px;
+    transition: 0.3s;
+    cursor: pointer;
+    box-shadow: 0 2px 5px rgba(16, 185, 129, 0.3);
+}
+
+button:hover {
+    background: #059669;
+}
+
+/* =============================== */
+/* 🔹 Routine Item Display */
+/* =============================== */
+.routine-item {
+    background: #f0f9ff;
+    padding: 12px;
+    border-left: 4px solid #3B82F6;
+    border-radius: 6px;
+    margin-bottom: 10px;
+    transition: transform 0.2s, box-shadow 0.3s;
+}
+
+.routine-item:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 3px 8px rgba(0, 0, 0, 0.08);
+}
+
+.routine-item .actions {
+    margin-top: 10px;
+}
+
+.edit-btn, .delete-btn {
+    padding: 5px 10px;
+    border: none;
+    border-radius: 5px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: transform 0.2s ease-in-out;
+}
+
+.edit-btn:hover, .delete-btn:hover {
+    transform: scale(1.05);
+}
+
+.edit-btn { background: #3B82F6; color: white; }
+.delete-btn { background: #EF4444; color: white; }
+
+/* =============================== */
+/* 🔹 Duration Display */
+#duration {
+    background: #f9fafb;
+    font-weight: bold;
+    color: #2563eb;
+}
+
+/* =============================== */
+/* 📊 Chart Section */
+#chart-section {
+    margin: 40px auto;
+    text-align: center;
+    background: #fff;
+    border-radius: 10px;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+    padding: 25px;
+    width: fit-content;
+}
+
+#routineChart {
+    display: block;
+    margin: 0 auto;
+    width: 250px !important;
+    height: 250px !important;
+    border-radius: 8px;
+    transition: transform 0.3s ease-in-out;
+}
+
+#routineChart:hover {
+    transform: scale(1.05);
+}
+
+#no-data-msg {
+    text-align: center;
+    color: #6b7280;
+    margin-top: 10px;
+    font-style: italic;
+}
+
+/* =============================== */
+/* 🤖 AI Suggestion Section */
+#ai-section {
+    background: #fff;
+    border-radius: 10px;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+    margin: 40px auto;
+    padding: 25px;
+    width: 90%;
+    max-width: 900px;
+    transition: transform 0.2s;
+}
+
+#ai-section:hover {
+    transform: translateY(-3px);
+}
+
+#ai-output {
+    background: #fff7ed;
+    border-left: 4px solid #f59e0b;
+    padding: 12px;
+    margin-top: 10px;
+    display: none;
+    border-radius: 5px;
+}
+
+/* =============================== */
+/* 📱 Responsive Design */
+@media (max-width: 900px) {
+    .container {
+        flex-direction: column;
+        align-items: center;
+    }
+
+    .left-section, .right-section {
+        width: 100%;
+    }
+
+    #chart-section, #ai-section {
+        max-width: 100%;
+        padding: 20px;
+    }
+
+    #routineChart {
+        width: 200px !important;
+        height: 200px !important;
+    }
+}

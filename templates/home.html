@@ -1,0 +1,302 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Home{% endblock %}
+
+{% block content %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Home</title>
+    <link rel="stylesheet" href="{% static 'css/home.css' %}">
+    <link rel="stylesheet"
+        href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
+</head>
+
+<body>
+
+    <div class="background-animation"></div>
+
+    <div class="container">
+        <h1>Welcome, {{ request.user.username|capfirst }}!</h1>
+
+        <ul class="nav-list">
+            <li><a href="{% url 'expense' %}" class="nav-item"><i class="fa fa-dollar"></i> Expense</a></li>
+            <li><a href="{% url 'routine' %}" class="nav-item"><i class="fa fa-calendar"></i> Daily Routine</a></li>
+            <li><a href="{% url 'future_plans' %}" class="nav-item"><i class="fa fa-lightbulb-o"></i> Future Plans</a></li>
+            <li><a href="{% url 'analytics' %}" class="nav-item"><i class="fa fa-bar-chart"></i> Analytics</a></li>
+            <li><a href="{% url 'login' %}" class="nav-item"><i class="fa fa-sign-out"></i> Logout</a></li>
+        </ul>
+
+        <!-- 💡 AI Suggestions Section -->
+        <div class="ai-suggestion-section" style="margin-top: 30px;">
+            <button id="getSuggestionsBtn" class="ai-btn">💡 Get AI Suggestions</button>
+            <div id="suggestionBox" class="ai-suggestion-box" style="display: none;">
+                <h3>AI Financial Suggestion</h3>
+                <div id="suggestionText" class="suggestion-scroll">Loading suggestions...</div>
+            </div>
+        </div>
+
+        <footer>
+            <p>&copy; 2025 All rights reserved.</p>
+        </footer>
+    </div>
+
+    <!-- ✅ Navigation 3D hover effect -->
+    <script>
+        const navItems = document.querySelectorAll('.nav-item');
+        navItems.forEach(item => {
+            item.addEventListener('mousemove', (e) => {
+                const rect = item.getBoundingClientRect();
+                const x = e.clientX - rect.left;
+                const y = e.clientY - rect.top;
+                item.style.transform =
+                    `perspective(600px) rotateX(${-(y - rect.height / 2) / 20}deg)
+                     rotateY(${(x - rect.width / 2) / 20}deg)`;
+            });
+            item.addEventListener('mouseleave', () => {
+                item.style.transform = 'perspective(600px) rotateX(0deg) rotateY(0deg)';
+            });
+        });
+    </script>
+
+    <!-- 🤖 Floating AI Assistant -->
+    <div id="ai-bubble" title="Chat with your AI Assistant">🤖</div>
+
+    <div id="ai-widget">
+        <header style="background:#3B82F6;color:white;padding:12px;font-weight:bold;text-align:center;position:relative;">
+            💬 AI Finance Assistant
+            <button id="closeChat"
+                style="position:absolute;right:10px;top:5px;background:transparent;border:none;color:white;font-size:18px;cursor:pointer;">
+                &times;
+            </button>
+        </header>
+        <div id="chatbox" class="chat-scroll"></div>
+        <div class="chat-input">
+            <input id="msg" type="text" placeholder="Ask about your expenses...">
+            <button id="sendBtn">Send</button>
+        </div>
+    </div>
+
+    <!-- ✅ Chat Logic Script -->
+    <script>
+        const bubble = document.getElementById("ai-bubble");
+        const chatWidget = document.getElementById("ai-widget");
+        const closeChat = document.getElementById("closeChat");
+        const chatbox = document.getElementById("chatbox");
+        const sendBtn = document.getElementById("sendBtn");
+        const msgInput = document.getElementById("msg");
+
+        // 🟢 Toggle chat widget open/close
+        bubble.addEventListener("click", () => chatWidget.classList.toggle("open"));
+        closeChat.addEventListener("click", () => chatWidget.classList.remove("open"));
+
+        // 🧠 Send message to backend (AI Chat)
+        async function sendMessage() {
+            const msg = msgInput.value.trim();
+            if (!msg) return;
+
+            chatbox.innerHTML += `<div class='user-msg'><b>You:</b> ${msg}</div>`;
+            msgInput.value = "";
+            chatbox.scrollTop = chatbox.scrollHeight;
+
+            try {
+                const res = await fetch("/ai/chat/", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ message: msg })
+                });
+                const data = await res.json();
+
+                const formatted = data.reply
+                    .split(/\n+/)
+                    .map(line => line.trim())
+                    .filter(line => line)
+                    .map(line => `<p>${line}</p>`)
+                    .join("");
+
+                chatbox.innerHTML += `<div class='ai-msg'><b>AI:</b> ${formatted}</div>`;
+                chatbox.scrollTop = chatbox.scrollHeight;
+            } catch (error) {
+                chatbox.innerHTML +=
+                    `<div class='error-msg'><b>Error:</b> Could not connect to AI server.</div>`;
+            }
+        }
+
+        sendBtn.addEventListener("click", sendMessage);
+        msgInput.addEventListener("keypress", e => {
+            if (e.key === "Enter") sendMessage();
+        });
+
+        // 💡 Get AI Suggestions Button
+        document.getElementById("getSuggestionsBtn").addEventListener("click", async () => {
+            const box = document.getElementById("suggestionBox");
+            const text = document.getElementById("suggestionText");
+            box.style.display = "block";
+            text.innerHTML = "Loading suggestions...";
+
+            try {
+                const res = await fetch("/ai/suggestions/", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                        message: "Give me personalized financial suggestions based on my expenses and transactions."
+                    })
+                });
+                const data = await res.json();
+
+                const formatted = data.reply
+                    .split(/\n+/)
+                    .map(line => line.trim())
+                    .filter(line => line)
+                    .map(line => `<p>• ${line}</p>`)
+                    .join("");
+
+                text.innerHTML = formatted || "<p>No suggestions available at the moment.</p>";
+            } catch (err) {
+                text.innerHTML = "<p style='color:red;'>⚠️ Error fetching AI suggestions.</p>";
+            }
+        });
+    </script>
+
+    <!-- ✅ AI Widget Styles -->
+    <style>
+        #ai-bubble {
+            position: fixed;
+            bottom: 25px;
+            right: 25px;
+            background: #3B82F6;
+            color: white;
+            border-radius: 50%;
+            width: 60px;
+            height: 60px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 28px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.25);
+            cursor: pointer;
+            z-index: 1100;
+            transition: transform 0.3s ease, background 0.3s ease;
+        }
+
+        #ai-bubble:hover {
+            background: #2563eb;
+            transform: scale(1.1);
+        }
+
+        #ai-widget {
+            position: fixed;
+            bottom: 100px;
+            right: 25px;
+            background: #ffffff;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
+            width: 340px;
+            height: 450px;
+            display: none;
+            flex-direction: column;
+            overflow: hidden;
+            z-index: 1000;
+            font-family: Arial, sans-serif;
+            animation: fadeIn 0.4s ease-in-out;
+        }
+
+        #ai-widget.open {
+            display: flex;
+        }
+
+        #chatbox {
+            flex: 1;
+            overflow-y: auto;
+            padding: 10px;
+            background: #f8fafc;
+        }
+
+        .chat-scroll::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .chat-scroll::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 6px;
+        }
+
+        .chat-input {
+            display: flex;
+            border-top: 1px solid #ddd;
+        }
+
+        #msg {
+            flex: 1;
+            border: none;
+            padding: 10px;
+            outline: none;
+        }
+
+        #sendBtn {
+            background: #3B82F6;
+            color: white;
+            border: none;
+            padding: 10px 15px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        #sendBtn:hover {
+            background: #2563eb;
+        }
+
+        .ai-btn {
+            background-color: #3B82F6;
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 8px;
+            font-size: 1.1em;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+        }
+
+        .ai-btn:hover {
+            background-color: #2563eb;
+        }
+
+        .ai-suggestion-box {
+            background: #f0f7ff;
+            border: 1px solid #3B82F6;
+            padding: 15px;
+            border-radius: 10px;
+            margin: 15px auto;
+            width: 80%;
+            max-height: 200px;
+            overflow-y: auto;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+            animation: fadeIn 0.6s ease-in-out;
+        }
+
+        .suggestion-scroll p {
+            text-align: left;
+            margin: 8px 0;
+            line-height: 1.5;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+    </style>
+
+</body>
+</html>
+{% endblock %}

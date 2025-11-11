@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Analytics Overview</title>
+
+    {% load static %}
+
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+    <link rel="stylesheet" href="{% static 'css/analytics.css' %}">
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f7faff;
+            color: #333;
+            text-align: center;
+            padding: 40px;
+        }
+
+        .chart-container {
+            background: white;
+            border-radius: 10px;
+            padding: 25px;
+            margin: 30px auto;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+            width: 90%;
+            max-width: 900px;
+        }
+
+        canvas {
+            margin-top: 20px;
+            width: 100% !important;
+            height: 400px !important;
+        }
+
+        .chart-options button {
+            background: #3B82F6;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 5px;
+            margin: 5px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: background 0.3s ease;
+        }
+
+        .chart-options button:hover {
+            background: #2563eb;
+        }
+
+        .back-btn, .home-btn {
+            position: fixed;
+            top: 15px;
+            padding: 10px 12px;
+            background: #3B82F6;
+            color: white;
+            border: none;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 18px;
+        }
+
+        .back-btn { left: 20px; }
+        .home-btn { right: 20px; }
+
+        #ai-section {
+            background: #fff;
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+            margin: 30px auto;
+            padding: 25px;
+            width: 90%;
+            max-width: 900px;
+            text-align: left;
+        }
+
+        #ai-suggestion-btn {
+            background: #F59E0B;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 1em;
+            font-weight: bold;
+        }
+
+        #ai-suggestion-btn:hover { background: #D97706; }
+        #ai-loading { display: none; margin-top: 10px; color: #6B7280; }
+        #ai-output { margin-top: 15px; padding: 15px; border-left: 4px solid #F59E0B; background: #FFF7ED; white-space: pre-wrap; display: none; }
+    </style>
+</head>
+<body>
+
+    <button class="back-btn" onclick="window.history.back();"><i class="fas fa-arrow-left"></i></button>
+    <button class="home-btn" onclick="window.location.href='/home'"><i class="fas fa-home"></i></button>
+
+    <h2>Analytics Overview</h2>
+
+    <!-- Bar Chart -->
+    <div class="chart-container">
+        <h3>📊 Expenses Overview</h3>
+        <canvas id="expenseChart"></canvas>
+    </div>
+
+    <!-- Donut Chart -->
+    <div class="chart-container">
+        <h3>🍩 Category-wise Expenses</h3>
+        <canvas id="categoryChart"></canvas>
+    </div>
+
+    <!-- AI Suggestions -->
+    <div id="ai-section">
+        <h3>💡 AI Financial Suggestions</h3>
+        <button id="ai-suggestion-btn">Get AI Suggestions</button>
+        <div id="ai-loading">Analyzing your expenses...</div>
+        <div id="ai-output"></div>
+    </div>
+
+    <script>
+        // Parse Django data safely
+        const expenseLabels = JSON.parse('{{ expense_labels|safe|escapejs }}');
+        const expenseValues = JSON.parse('{{ expense_values|safe|escapejs }}');
+        const categoryLabels = JSON.parse('{{ category_labels|safe|escapejs }}');
+        const categoryValues = JSON.parse('{{ category_values|safe|escapejs }}');
+
+        // Bar Chart
+        const expenseCtx = document.getElementById('expenseChart').getContext('2d');
+        new Chart(expenseCtx, {
+            type: 'bar',
+            data: {
+                labels: expenseLabels,
+                datasets: [{
+                    label: 'Expenses (₹)',
+                    data: expenseValues,
+                    backgroundColor: 'rgba(54, 162, 235, 0.4)',
+                    borderColor: 'rgba(54, 162, 235, 1)',
+                    borderWidth: 2,
+                    borderRadius: 5,
+                }]
+            },
+            options: { responsive: true, scales: { y: { beginAtZero: true } } }
+        });
+
+        // Donut Chart
+        const categoryCtx = document.getElementById('categoryChart').getContext('2d');
+        new Chart(categoryCtx, {
+            type: 'doughnut',
+            data: {
+                labels: categoryLabels,
+                datasets: [{
+                    label: 'Category-wise Spending',
+                    data: categoryValues,
+                    backgroundColor: ['#3B82F6','#10B981','#F59E0B','#EF4444','#8B5CF6','#EC4899'],
+                    borderWidth: 1
+                }]
+            },
+            options: { responsive: true, plugins: { legend: { position: 'bottom' } } }
+        });
+
+        // AI Suggestions
+        $('#ai-suggestion-btn').click(async () => {
+            $('#ai-loading').show();
+            $('#ai-output').hide().text('');
+            try {
+                const res = await fetch('/ai/suggestions/', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ message: 'Analyze my financial data and give suggestions.' })
+                });
+                const data = await res.json();
+                $('#ai-loading').hide();
+                $('#ai-output').html(data.reply.replace(/\n/g, '<br>')).fadeIn();
+            } catch (error) {
+                $('#ai-loading').hide();
+                $('#ai-output').text('⚠️ Unable to fetch AI suggestions.').fadeIn();
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Daily Routine</title>
+
+    <!-- ✅ External Libraries -->
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+
+    {% load static %}
+    <link rel="stylesheet" href="{% static 'css/routine.css' %}">
+</head>
+
+<body>
+    <!-- 🔹 Navigation Buttons -->
+    <button class="back-btn" onclick="window.history.back();">
+        <i class="fa fa-arrow-left"></i> Back
+    </button>
+    <button class="home-btn" onclick="window.location.href='/home'">
+        <i class="fas fa-home"></i>
+    </button>
+
+    <div class="container">
+        <!-- 🔹 LEFT SECTION -->
+        <div class="left-section">
+            <h2>Log Daily Routine</h2>
+            <form id="routineForm">
+                {% csrf_token %}
+                <input type="hidden" id="routine_id" name="routine_id" value="">
+
+                <label for="activity">Activity:</label>
+                <input type="text" id="activity" name="activity" required>
+
+                <label for="start_time">Start Time:</label>
+                <input type="time" id="start_time" name="start_time" required>
+
+                <label for="end_time">End Time:</label>
+                <input type="time" id="end_time" name="end_time" required>
+
+                <label for="duration">Duration (hrs):</label>
+                <input type="text" id="duration" name="duration" readonly>
+
+                <label for="notes">Notes:</label>
+                <textarea id="notes" name="notes" rows="3"></textarea>
+
+                <label for="date">Date:</label>
+                <input type="date" id="date" name="date" required>
+
+                <button type="submit">Submit</button>
+            </form>
+        </div>
+
+        <!-- 🔹 RIGHT SECTION -->
+        <div class="right-section">
+            <h2>All Logged Routines</h2>
+            <div class="routine-summary" id="routineSummary">
+                {% for routine in routines %}
+                <div class="routine-item" data-id="{{ routine.id }}">
+                    <strong>{{ routine.activity }}</strong><br>
+                    {{ routine.start_time }} - {{ routine.end_time }} ({{ routine.duration }} hrs)<br>
+                    Notes: {{ routine.notes }}<br>
+                    Date: {{ routine.date }}
+                    <div class="actions">
+                        <button class="edit-btn" type="button">Edit</button>
+                        <button class="delete-btn" type="button">Delete</button>
+                    </div>
+                </div>
+                {% empty %}
+                <p>No routines logged yet.</p>
+                {% endfor %}
+            </div>
+
+            {% if streak %}
+            <p><strong>🔥 Current Streak:</strong> {{ streak }} days in a row!</p>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- 🔹 CHART SECTION -->
+    <div id="chart-section">
+        <h2>📊 Today's Activity Breakdown</h2>
+        <canvas id="routineChart"></canvas>
+        <div id="no-data-msg" style="text-align:center; color:gray; margin-top:10px; display:none;">
+            No routines logged for today.
+        </div>
+    </div>
+
+    <!-- 🔹 AI SUGGESTION SECTION -->
+    <div id="ai-section">
+        <h2>🧠 AI Productivity Suggestions</h2>
+        <button id="ai-btn">Get AI Feedback</button>
+        <div id="ai-output"></div>
+    </div>
+
+    <script>
+        $(document).ready(function () {
+
+            // 🕒 Auto-fill start time
+            const now = new Date();
+            $('#start_time').val(now.toTimeString().slice(0, 5));
+
+            // 🧮 Auto-calculate duration
+            $('#start_time, #end_time').on('change', function () {
+                const start = $('#start_time').val();
+                const end = $('#end_time').val();
+                if (start && end) {
+                    const startTime = new Date(`1970-01-01T${start}:00`);
+                    const endTime = new Date(`1970-01-01T${end}:00`);
+                    const diff = (endTime - startTime) / (1000 * 60 * 60);
+                    $('#duration').val(diff > 0 ? diff.toFixed(2) : "Invalid");
+                }
+            });
+
+            // 💾 Submit via AJAX
+            $('#routineForm').on('submit', function (e) {
+                e.preventDefault();
+                const csrfToken = $('input[name="csrfmiddlewaretoken"]').val();
+
+                $.ajax({
+                    url: "{% url 'routine' %}",
+                    method: "POST",
+                    headers: { "X-CSRFToken": csrfToken },
+                    data: $(this).serialize(),
+                    success: function (response) {
+                        if (response.success) {
+                            alert("✅ Routine saved successfully!");
+                            location.reload();
+                        } else {
+                            alert("❌ Error: " + (response.error || "Unknown error"));
+                        }
+                    },
+                    error: function () {
+                        alert("⚠️ Could not save routine.");
+                    }
+                });
+            });
+
+            // ✏️ Edit routine
+            $('.edit-btn').on('click', function () {
+                const id = $(this).closest('.routine-item').data('id');
+                $.get(`/routine/get/${id}/`, function (data) {
+                    $('#routine_id').val(data.id);
+                    $('#activity').val(data.activity);
+                    $('#start_time').val(data.start_time);
+                    $('#end_time').val(data.end_time);
+                    $('#notes').val(data.notes);
+                    $('#date').val(data.date);
+                });
+            });
+
+            // ❌ Delete routine
+            $('.delete-btn').on('click', function () {
+                if (!confirm('Are you sure you want to delete this entry?')) return;
+                const id = $(this).closest('.routine-item').data('id');
+                $.post(`/routine/delete/${id}/`, { csrfmiddlewaretoken: '{{ csrf_token }}' }, function () {
+                    location.reload();
+                });
+            });
+
+            // 📊 Chart.js Compact Donut
+            const routineData = JSON.parse('{{ routine_summary|safe|escapejs }}');
+            console.log("Routine Data:", routineData);
+
+            if (routineData && routineData.labels.length > 0) {
+                const ctx = document.getElementById('routineChart').getContext('2d');
+                new Chart(ctx, {
+                    type: 'doughnut',
+                    data: {
+                        labels: routineData.labels,
+                        datasets: [{
+                            data: routineData.values,
+                            backgroundColor: [
+                                '#3B82F6', '#10B981', '#F59E0B',
+                                '#EF4444', '#8B5CF6', '#EC4899'
+                            ],
+                            borderWidth: 2,
+                            hoverOffset: 8
+                        }]
+                    },
+                    options: {
+                        responsive: false,          // fixed size
+                        maintainAspectRatio: true,  // perfect circle
+                        cutout: '60%',
+                        plugins: {
+                            legend: { position: 'bottom' },
+                            title: {
+                                display: true,
+                                text: "Today's Activity Breakdown",
+                                font: { size: 14 }
+                            }
+                        }
+                    }
+                });
+            } else {
+                $('#no-data-msg').show();
+            }
+
+            // 🤖 AI Suggestions
+            $('#ai-btn').click(async function () {
+                $('#ai-output').text("Analyzing your routines...").show();
+                try {
+                    const res = await fetch('/ai/routine_suggestions/', { method: 'POST' });
+                    const data = await res.json();
+                    $('#ai-output').html(data.reply.replace(/\n/g, '<br>')).fadeIn();
+                } catch {
+                    $('#ai-output').text("⚠️ Could not get AI suggestions right now.");
+                }
+            });
+        });
+    </script>
+</body>
+</html>

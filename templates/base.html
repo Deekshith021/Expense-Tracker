@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}AI Expense Tracker{% endblock %}</title>
+  {% load static %}
+  <link rel="stylesheet" href="{% static 'css/home.css' %}">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
+  {% block extra_head %}{% endblock %}
+</head>
+
+<body>
+
+  {% block content %}{% endblock %}
+
+  <!-- 💡 AI Suggestions Section -->
+  <div class="ai-suggestion-section">
+    <button id="getSuggestionsBtn" class="ai-btn">💡 Get AI Suggestions</button>
+    <div id="suggestionBox" class="ai-suggestion-box" style="display: none;">
+      <header class="ai-suggestion-header">
+        <h3>AI Financial Suggestion</h3>
+        <div class="suggestion-controls">
+          <button id="minimizeSuggestion" class="mini-btn">↘</button>
+          <button id="closeSuggestionBox" class="close-btn">&times;</button>
+        </div>
+      </header>
+      <div id="suggestionText" class="ai-suggestion-content">Loading suggestions...</div>
+    </div>
+  </div>
+
+  <!-- 🤖 Floating AI Chatbot -->
+  <div id="ai-bubble" title="Chat with your AI Assistant">🤖</div>
+
+  <div id="ai-widget">
+    <header class="ai-header">
+      💬 AI Finance Assistant
+      <div class="chat-controls">
+        <button id="minimizeChat" class="mini-btn">↘</button>
+        <button id="closeChat" class="close-btn">&times;</button>
+      </div>
+    </header>
+    <div id="chatbox"></div>
+    <div class="chat-footer">
+      <input id="msg" type="text" placeholder="Ask about your expenses...">
+      <button id="sendBtn">Send</button>
+    </div>
+  </div>
+
+  <!-- ✅ Global AI Assistant Logic -->
+  <script>
+    const bubble = document.getElementById("ai-bubble");
+    const chatWidget = document.getElementById("ai-widget");
+    const closeChat = document.getElementById("closeChat");
+    const minimizeChat = document.getElementById("minimizeChat");
+    const chatbox = document.getElementById("chatbox");
+    const sendBtn = document.getElementById("sendBtn");
+    const msgInput = document.getElementById("msg");
+    const suggestionBtn = document.getElementById("getSuggestionsBtn");
+    const suggestionBox = document.getElementById("suggestionBox");
+    const suggestionText = document.getElementById("suggestionText");
+    const closeSuggestionBox = document.getElementById("closeSuggestionBox");
+    const minimizeSuggestion = document.getElementById("minimizeSuggestion");
+
+    // Endpoints
+    let aiChatEndpoint = "/ai/chat/";
+    let aiSuggestionEndpoint = "/ai/suggestions/";
+
+    fetch(aiSuggestionEndpoint, { method: "OPTIONS" })
+      .then(res => { if (!res.ok) aiSuggestionEndpoint = "/suggestions/"; })
+      .catch(() => { aiSuggestionEndpoint = "/suggestions/"; });
+
+    // 💬 Toggle chat widget
+    bubble.addEventListener("click", () => chatWidget.classList.toggle("open"));
+    closeChat.addEventListener("click", () => chatWidget.classList.remove("open"));
+    minimizeChat.addEventListener("click", () => {
+      chatWidget.classList.toggle("minimized");
+    });
+
+    // 💡 Toggle suggestion box
+    suggestionBtn.addEventListener("click", () => {
+      suggestionBox.style.display = "block";
+      suggestionBox.classList.add("show");
+    });
+    closeSuggestionBox.addEventListener("click", () => {
+      suggestionBox.classList.remove("show");
+      setTimeout(() => { suggestionBox.style.display = "none"; }, 300);
+    });
+    minimizeSuggestion.addEventListener("click", () => {
+      suggestionBox.classList.toggle("minimized");
+    });
+
+    // 🧠 Send chat message
+    async function sendMessage() {
+      const msg = msgInput.value.trim();
+      if (!msg) return;
+      chatbox.innerHTML += `<div class='user-msg'><b>You:</b> ${msg}</div>`;
+      msgInput.value = "";
+      chatbox.scrollTop = chatbox.scrollHeight;
+
+      try {
+        const res = await fetch(aiChatEndpoint, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ message: msg }),
+        });
+        const data = await res.json();
+        chatbox.innerHTML += `<div class='ai-msg'><b>AI:</b> ${data.reply}</div>`;
+        chatbox.scrollTop = chatbox.scrollHeight;
+      } catch {
+        chatbox.innerHTML += `<div class='error-msg'>⚠️ Could not connect to AI.</div>`;
+      }
+    }
+
+    sendBtn.addEventListener("click", sendMessage);
+    msgInput.addEventListener("keypress", e => { if (e.key === "Enter") sendMessage(); });
+
+    // 💡 Fetch suggestions
+    suggestionBtn.addEventListener("click", async () => {
+      suggestionText.textContent = "Loading suggestions...";
+      try {
+        const res = await fetch(aiSuggestionEndpoint, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            message: "Give me personalized financial suggestions based on my income and expenses.",
+          }),
+        });
+        const data = await res.json();
+        suggestionText.innerHTML = data.reply
+          ? `<div style="max-height:180px;overflow-y:auto;white-space:pre-line;">${data.reply}</div>`
+          : "No suggestions available.";
+      } catch {
+        suggestionText.textContent = "⚠️ Error fetching AI suggestions.";
+      }
+    });
+  </script>
+
+  <!-- ✅ Enhanced CSS with Close + Minimize Animations -->
+  <style>
+    /* 🌟 Floating Button */
+    #ai-bubble {
+      position: fixed;
+      bottom: 25px;
+      right: 25px;
+      background: #3B82F6;
+      color: white;
+      border-radius: 50%;
+      width: 60px;
+      height: 60px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-size: 28px;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25);
+      cursor: pointer;
+      z-index: 1100;
+      transition: all 0.3s ease;
+      animation: floatUp 0.5s ease-in-out;
+    }
+
+    #ai-bubble:hover { background: #2563eb; transform: scale(1.1) rotate(5deg); }
+
+    @keyframes floatUp {
+      from { transform: translateY(20px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+
+    /* 💬 Chat Widget */
+    #ai-widget {
+      position: fixed;
+      bottom: 100px;
+      right: 25px;
+      background: #fff;
+      border-radius: 15px;
+      box-shadow: 0 8px 25px rgba(0, 0, 0, 0.25);
+      width: 340px;
+      height: 450px;
+      display: none;
+      flex-direction: column;
+      overflow: hidden;
+      z-index: 1000;
+      font-family: Arial, sans-serif;
+      transition: all 0.4s ease;
+    }
+
+    #ai-widget.open { display: flex; animation: fadeSlideIn 0.4s ease-in-out; }
+
+    #ai-widget.minimized {
+      height: 60px;
+      overflow: hidden;
+      border-radius: 10px;
+    }
+
+    @keyframes fadeSlideIn {
+      from { opacity: 0; transform: translateY(30px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .ai-header {
+      background: linear-gradient(135deg, #3B82F6, #2563EB);
+      color: white;
+      padding: 12px;
+      font-weight: bold;
+      text-align: center;
+      position: relative;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .chat-controls button,
+    .suggestion-controls button {
+      background: transparent;
+      border: none;
+      color: white;
+      font-size: 18px;
+      cursor: pointer;
+      margin-left: 6px;
+      transition: transform 0.2s;
+    }
+
+    .chat-controls button:hover,
+    .suggestion-controls button:hover {
+      transform: scale(1.2);
+      color: #dbeafe;
+    }
+
+    #chatbox {
+      flex: 1;
+      overflow-y: auto;
+      padding: 10px;
+      background: #f9fafb;
+      scroll-behavior: smooth;
+    }
+
+    .user-msg {
+      background: #dbeafe;
+      color: #0c4a6e;
+      padding: 8px;
+      margin: 6px;
+      border-radius: 8px;
+      text-align: right;
+    }
+
+    .ai-msg {
+      background: #f1f5f9;
+      color: #111827;
+      padding: 8px;
+      margin: 6px;
+      border-radius: 8px;
+      text-align: left;
+    }
+
+    .chat-footer {
+      display: flex;
+      border-top: 1px solid #ddd;
+      padding: 5px;
+      background: #f8fafc;
+    }
+
+    #msg {
+      flex: 1;
+      border: none;
+      padding: 10px;
+      outline: none;
+      border-radius: 5px;
+    }
+
+    #sendBtn {
+      background: #3B82F6;
+      color: white;
+      border: none;
+      padding: 10px 15px;
+      cursor: pointer;
+      border-radius: 6px;
+      font-weight: bold;
+      transition: 0.2s;
+    }
+
+    #sendBtn:hover { background: #2563eb; transform: scale(1.05); }
+
+    /* 💡 Suggestion Box */
+    .ai-suggestion-section {
+      position: fixed;
+      bottom: 100px;
+      right: 30px;
+      z-index: 999;
+      text-align: right;
+    }
+
+    .ai-btn {
+      background-color: #3B82F6;
+      color: white;
+      border: none;
+      padding: 12px 25px;
+      border-radius: 8px;
+      font-size: 1.1em;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+    }
+
+    .ai-btn:hover { background-color: #2563eb; transform: scale(1.05); }
+
+    .ai-suggestion-box {
+      background: #f0f7ff;
+      border: 1px solid #3B82F6;
+      border-radius: 12px;
+      margin-top: 10px;
+      width: 320px;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.15);
+      text-align: left;
+      opacity: 0;
+      transform: translateY(15px);
+      transition: all 0.4s ease;
+      overflow: hidden;
+    }
+
+    .ai-suggestion-box.show { opacity: 1; transform: translateY(0); }
+
+    .ai-suggestion-box.minimized {
+      height: 60px;
+      overflow: hidden;
+      border-radius: 10px;
+    }
+
+    .ai-suggestion-header {
+      background: linear-gradient(135deg, #3B82F6, #2563EB);
+      color: white;
+      padding: 10px;
+      font-weight: bold;
+      position: relative;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .ai-suggestion-content {
+      padding: 12px;
+      overflow-y: auto;
+      max-height: 160px;
+      color: #1e293b;
+    }
+
+    @media only screen and (max-width: 600px) {
+      #ai-widget {
+        width: 90%;
+        height: 70%;
+        right: 5%;
+        bottom: 80px;
+      }
+      #ai-bubble { width: 50px; height: 50px; font-size: 22px; }
+      .ai-suggestion-box { width: 90%; font-size: 0.9em; }
+    }
+  </style>
+</body>
+</html>

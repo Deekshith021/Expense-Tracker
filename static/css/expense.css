@@ -1,0 +1,400 @@
+/* Reset default margin and padding */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background-color: #f4f4f4;
+    padding: 20px;
+}
+
+.container {
+    width: 100%;
+    max-width: 1200px;
+    margin: 0 auto;
+    background-color: #fff;
+    padding: 20px;
+    box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+    perspective: 1000px; /* Enable 3D perspective */
+}
+
+h1, h2 {
+    color: #333;
+}
+
+h1 {
+    text-align: center;
+    font-size: 2.5rem;
+    margin-bottom: 20px;
+    transform: rotateY(0deg);
+    animation: fadeIn 1s ease-in-out; /* Fade-in animation */
+}
+
+h2 {
+    font-size: 1.75rem;
+    margin-top: 30px;
+    transform: rotateY(0deg);
+    animation: fadeIn 1s ease-in-out; /* Fade-in animation */
+}
+
+.row {
+    display: flex;
+    flex-wrap: wrap; /* Allow wrapping for smaller screens */
+    justify-content: space-between;
+}
+
+.left-column, .right-column {
+    width: 48%; /* Adjust width to fit side by side */
+    padding: 10px;
+    background-color: #f9f9f9; /* Light background for contrast */
+    border-radius: 5px;
+    box-shadow: 0 0 5px rgba(0, 0, 0, 0.1);
+    transform: rotateY(0deg);
+    animation: slideIn 0.5s ease-in-out; /* Slide-in animation */
+    transition: transform 0.3s; /* Smooth transition for hover effect */
+}
+
+.left-column:hover, .right-column:hover {
+    transform: rotateY(10deg) scale(1.02); /* 3D hover effect */
+}
+
+.left-column {
+    margin-right: 2%; /* Space between columns */
+}
+
+.right-column {
+    margin-left: 2%; /* Space between columns */
+}
+
+form {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+label {
+    font-weight: bold;
+    color: #333;
+}
+
+input[type="number"],
+input[type="text"],
+input[type="date"],
+select {
+    padding: 10px;
+    font-size: 1rem;
+    width: 100%;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+    margin-bottom: 10px;
+}
+
+input[type="checkbox"] {
+    margin-top: 5px;
+}
+
+button[type="submit"],
+button#toggleSalaryForm,
+button.toggle-button {
+    background-color: #007bff;
+    color: #fff;
+    border: none;
+    padding: 10px 20px;
+    font-size: 1rem;
+    border-radius: 5px;
+    cursor: pointer;
+    width: 100%;
+    transition: background-color 0.3s, transform 0.3s; /* Add transform transition */
+}
+
+button[type="submit"]:hover,
+button#toggleSalaryForm:hover,
+button.toggle-button:hover {
+    background-color: #0056b3; /* Darker blue on hover */
+    transform: translateZ(10px); /* Lift button on hover */
+}
+
+/* Back button */
+.back-btn {
+    background: none;
+    border: none;
+    color: #007bff;
+    font-size: 1.5rem;
+    cursor: pointer;
+    margin-top: 10px;
+}
+
+/* Tables */
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 20px;
+    border: 1px solid #ddd;
+}
+
+th, td {
+    padding: 10px;
+    text-align: left;
+    border-bottom: 1px solid #ddd;
+}
+
+th {
+    background-color: #f4f4f4;
+}
+
+button#toggleSalaryTable {
+    background-color: #28a745;
+    color: #fff;
+    border: none;
+    padding: 10px 20px;
+    font-size: 1rem;
+    border-radius: 5px;
+    cursor: pointer;
+    width: auto;
+    margin-bottom: 20px;
+}
+
+button#toggleSalaryTable:hover {
+    background-color: #218838; /* Darker green on hover */
+}
+
+/* Modal Styles */
+.modal {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.5);
+    display: none;
+    justify-content: center;
+    align-items: center;
+}
+
+.modal-content {
+    background-color: white;
+    padding: 20px;
+    border-radius: 5px;
+    width: 90%;
+    max-width: 600px;
+    box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+    transform: translateZ(50px); /* Add depth to the modal */
+    transition: transform 0.3s; /* Smooth transition for modal */
+}
+
+.modal-content:hover {
+    transform: scale(1.05); /* Slightly enlarge modal on hover */
+}
+
+/* Home Button */
+.home-btn {
+    position: absolute;
+    top: 20px; /* Adjust as needed */
+    right: 20px; /* Adjust as needed */
+    background-color: #007bff; /* Blue background */
+    color: #fff; /* White text */
+    border: none;
+    padding: 10px 15px;
+    font-size: 1.2rem;
+    border-radius: 5px;
+    cursor: pointer;
+    transition: background-color 0.3s, transform 0.3s; /* Add transform transition */
+    z-index: 1000; /* Ensure it appears above other elements */
+}
+
+.home-btn:hover {
+    background-color: #0056b3; /* Darker blue on hover */
+    transform: translateZ(10px); /* Lift button on hover */
+}
+
+/* Font Awesome Icon Styles */
+.fas {
+    margin-right: 5px; /* Space between icon and text */
+}
+
+.toggle-button {
+    background-color: #28a745; /* Green background */
+    color: #fff; /* White text */
+    border: none;
+    padding: 10px 15px;
+    font-size: 1rem;
+    border-radius: 5px;
+    cursor: pointer;
+    transition: background-color 0.3s, transform 0.3s; /* Add transform transition */
+}
+
+.toggle-button:hover {
+    background-color: #218838; /* Darker green on hover */
+    transform: translateZ(10px); /* Lift button on hover */
+}
+
+/* Salary Styles */
+.salary-amount {
+    color: #28a745; /* Green color for salary */
+    font-weight: bold; /* Make it bold for emphasis */
+}
+
+/* Spent Styles */
+.spent-amount {
+    color: #dc3545; /* Red color for spent amounts */
+    font-weight: bold; /* Make it bold for emphasis */
+}
+
+/* Total Spent Styles */
+.total-spent {
+    color: #dc3545; /* Red color for total spent */
+    font-weight: bold; /* Make it bold for emphasis */
+}
+
+/* Salary Styles */
+.this-month-salary {
+    color: #28a745; /* Green color for this month's salary */
+    font-weight: bold; /* Make it bold for emphasis */
+}
+
+/* Remaining Styles */
+.remaining {
+    color: #ffc107; /* Yellow color for positive remaining */
+    font-weight: bold; /* Make it bold for emphasis */
+}
+
+/* Negative Remaining Styles */
+.remaining-negative {
+    color: #dc3545; /* Red color for negative remaining */
+    font-weight: bold; /* Make it bold for emphasis */
+}
+
+/* Edit Button Styles */
+.edit-button {
+    color: #007bff; /* Blue color for edit button */
+    text-decoration: none; /* Remove underline */
+    font-weight: bold; /* Make it bold for emphasis */
+}
+
+.edit-button:hover {
+    text-decoration: underline; /* Underline on hover */
+}
+
+/* Delete Button Styles */
+.delete-button {
+    color: #dc3545; /* Red color for delete button */
+    text-decoration: none; /* Remove underline */
+    font-weight: bold; /* Make it bold for emphasis */
+}
+
+.delete-button:hover {
+    text-decoration: underline; /* Underline on hover */
+}
+
+/* Animation Keyframes */
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(-20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes slideIn {
+    from {
+        opacity: 0;
+        transform: translateX(-50px);
+    }
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+/* Responsive Styles */
+@media (max-width: 768px) {
+    .container {
+        padding: 15px;
+    }
+
+    h1 {
+        font-size: 2rem;
+    }
+
+    h2 {
+        font-size: 1.5rem;
+    }
+
+    .row {
+        flex-direction: column; /* Stack columns vertically on smaller screens */
+    }
+
+    .left-column, .right-column {
+        width: 100%; /* Full width for columns on smaller screens */
+        margin-right: 0; /* Remove right margin */
+        margin-left: 0; /* Remove left margin */
+    }
+
+    table th, table td {
+        font-size: 0.875rem;
+        padding: 8px;
+    }
+
+    button[type="submit"],
+    button#toggleSalaryForm,
+    button.toggle-button {
+        width: 100%; /* Full width for buttons */
+    }
+
+    .modal-content {
+        width: 100%; /* Full width for modal on smaller screens */
+    }
+
+    .back-btn {
+        font-size: 1.2rem;
+        margin-bottom: 15px;
+    }
+}
+
+@media (max-width: 480px) {
+    .back-btn {
+        font-size: 1rem;
+    }
+
+    h1 {
+        font-size: 1.75rem;
+    }
+
+    h2 {
+        font-size: 1.25rem;
+    }
+
+    form {
+        gap: 10px; /* Reduce gap between form elements */
+    }
+
+    input[type="number"],
+    input[type="text"],
+    input[type="date"],
+    select {
+        padding: 8px;
+        font-size: 0.875rem;
+    }
+
+    button[type="submit"],
+    button#toggleSalaryForm,
+    button.toggle-button {
+        padding: 12px 18px;
+        font-size: 1rem;
+    }
+
+    .modal-content {
+        padding: 15px;
+    }
+
+    table {
+        font-size: 0.85rem;
+    }
+}
+        

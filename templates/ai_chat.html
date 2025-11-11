@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>AI Finance Assistant</title>
+  <style>
+    body { font-family: Arial; margin: 40px; background: #f7f7f7; }
+    #chatbox { width: 60%; margin: auto; background: #fff; padding: 20px; border-radius: 10px; }
+    .user, .bot { margin: 10px 0; }
+    .user { text-align: right; }
+    input { width: 80%; padding: 10px; }
+    button { padding: 10px; }
+  </style>
+</head>
+<body>
+  <div id="chatbox">
+    <h2>💬 AI Finance Assistant</h2>
+    <div id="messages"></div>
+    <input id="msg" placeholder="Ask me about your expenses..." />
+    <button onclick="send()">Send</button>
+  </div>
+
+  <script>
+    async function send() {
+      const msg = document.getElementById("msg").value;
+      const res = await fetch("/ai/chat/", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ message: msg }),
+      });
+      const data = await res.json();
+      document.getElementById("messages").innerHTML +=
+        `<div class='user'><b>You:</b> ${msg}</div><div class='bot'><b>AI:</b> ${data.reply}</div>`;
+      document.getElementById("msg").value = "";
+    }
+  </script>
+</body>
+</html>
